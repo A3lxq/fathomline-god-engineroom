@@ -1,0 +1,40 @@
+#cloud-config
+# First-boot configuration for the "fathomline-god-engineroom" CTF VM
+# (Fathomline series, God/capstone tier). Native build -- a real,
+# from-scratch Modbus TCP PLC simulator and a real Flask HMI web app,
+# no Docker anywhere. This file only establishes accounts, packages, and
+# SSH policy; vm/scripts/remote-provision.sh (run over SSH) deploys the
+# actual challenge.
+
+hostname: fathomline-engineroom
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKU92rSEEF7R3MfZa+EEk/W7r6L2wS7INUBkURTmh6BE ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: true
+disable_root: true
+
+package_update: true
+package_upgrade: false
+packages:
+  - python3
+  - python3-flask
+  - openssh-server
+  - sudo
+  - iputils-ping
+  - procps
+  - iproute2
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]
